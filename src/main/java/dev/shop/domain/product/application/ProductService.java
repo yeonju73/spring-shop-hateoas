@@ -60,6 +60,15 @@ public class ProductService {
         productCreateResponse.add(linkTo(methodOn(ProductApi.class).getProduct(savedProduct.getId())).withSelfRel());
         productCreateResponse.add(Link.of("/swagger-ui/index.html").withRel("profile"));
 
+        Link listLink = linkTo(methodOn(ProductApi.class).getProductList(null, 0, 10)).withRel("list-products");
+        productCreateResponse.add(listLink.withType("GET"));
+
+        Link updateLink = linkTo(methodOn(ProductApi.class).update(null, savedProduct.getId(), savedProduct.getUser().getId())).withRel("update-product");
+        productCreateResponse.add(updateLink.withType("PUT"));
+
+        Link deleteLink = linkTo(methodOn(ProductApi.class).delete(savedProduct.getId(), savedProduct.getUser().getId())).withRel("delete-product");
+        productCreateResponse.add(deleteLink.withType("DELETE"));
+
         return productCreateResponse;
     }
 
@@ -78,6 +87,12 @@ public class ProductService {
 
         response.add(linkTo(methodOn(ProductApi.class).getProduct(product.getId())).withSelfRel());
         response.add(Link.of("/swagger-ui/index.html").withRel("profile"));
+
+        Link updateLink = linkTo(methodOn(ProductApi.class).update(null, product.getId(), product.getUser().getId())).withRel("update-product");
+        response.add(updateLink.withType("PUT"));
+
+        Link deleteLink = linkTo(methodOn(ProductApi.class).delete(product.getId(), product.getUser().getId())).withRel("delete-product");
+        response.add(deleteLink.withType("DELETE"));
 
         return response;
     }
@@ -161,6 +176,9 @@ public class ProductService {
 
         Link listLink = linkTo(methodOn(ProductApi.class).getProductList(null, 0, 10)).withRel("list-products");
         productUpdateResponse.add(listLink.withType("GET"));
+
+        Link deleteLink = linkTo(methodOn(ProductApi.class).delete(product.getId(), product.getUser().getId())).withRel("delete-product");
+        productUpdateResponse.add(deleteLink.withType("DELETE"));
 
         return productUpdateResponse;
 
