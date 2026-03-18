@@ -6,6 +6,7 @@ import dev.shop.domain.product.domain.Product;
 import dev.shop.domain.product.dto.request.ProductCreateRequest;
 import dev.shop.domain.product.dto.request.ProductUpdateRequest;
 import dev.shop.domain.product.dto.response.ProductCreateResponse;
+import dev.shop.domain.product.dto.response.ProductDeleteResponse;
 import dev.shop.domain.product.dto.response.ProductListResponse;
 import dev.shop.domain.product.dto.response.ProductResponse;
 import dev.shop.domain.product.dto.response.ProductUpdateResponse;
@@ -109,6 +110,32 @@ public class ProductService {
 
         return productListResponse;
 
+    }
+
+    @Transactional
+    public ProductDeleteResponse delete(Long productId) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(EntityNotFoundException::new);
+
+        productRepository.delete(product);
+
+        ProductDeleteResponse productDeleteResponse = ProductDeleteResponse.builder()
+                .id(product.getId())
+                .name(product.getName())
+                .description(product.getDescription())
+                .price(product.getPrice())
+                .stock(product.getStock())
+                .category(product.getCategory())
+                .userId(product.getUser().getId())
+                .build();
+
+        productDeleteResponse.add(linkTo(methodOn(ProductApi.class).getProduct(product.getId())).withSelfRel());
+        productDeleteResponse.add(Link.of("/swagger-ui/index.html").withRel("profile"));
+
+        Link listLink = linkTo(methodOn(ProductApi.class).getProductList(null, 0, 10)).withRel("list-products");
+        productDeleteResponse.add(listLink.withType("GET"));
+
+        return productDeleteResponse;
     }
 
     public ProductUpdateResponse update(ProductUpdateRequest request, Long productId) {

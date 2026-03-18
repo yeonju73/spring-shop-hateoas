@@ -1,7 +1,6 @@
 package dev.shop.global.config;
 
 import dev.shop.global.filter.JwtAuthenticationFilter;
-import dev.shop.global.handler.CustomLoginSuccessHandler;
 import dev.shop.global.utils.JwtUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -26,15 +25,11 @@ import jakarta.servlet.http.HttpServletResponse;
 public class SecurityConfig {
 
     private final JwtUtils jwtUtils;
-    private final CustomLoginSuccessHandler successHandler;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .formLogin(form -> form
-                        .loginProcessingUrl("/api/users/login")
-                        .successHandler(successHandler)
-                )
+                .formLogin(AbstractHttpConfigurer::disable)
             .httpBasic(AbstractHttpConfigurer::disable)
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(session -> session

@@ -4,6 +4,7 @@ import dev.shop.domain.product.application.ProductService;
 import dev.shop.domain.product.dto.request.ProductCreateRequest;
 import dev.shop.domain.product.dto.request.ProductUpdateRequest;
 import dev.shop.domain.product.dto.response.ProductCreateResponse;
+import dev.shop.domain.product.dto.response.ProductDeleteResponse;
 import dev.shop.domain.product.dto.response.ProductListResponse;
 import dev.shop.domain.product.dto.response.ProductResponse;
 import dev.shop.domain.product.dto.response.ProductUpdateResponse;
@@ -45,6 +46,16 @@ public class ProductApi {
     public ResponseEntity<ProductResponse> getProduct(@PathVariable Long productId) {
         ProductResponse productResponse = productService.getProduct(productId);
         return new ResponseEntity<>(productResponse, HttpStatus.OK);
+    }
+
+    @DeleteMapping("/{productId}")
+    @PreAuthorize("@productSecurityService.isOwner(#userId, #productId)")
+    public ResponseEntity<ProductDeleteResponse> delete(
+            @PathVariable Long productId,
+            @AuthenticationPrincipal Long userId
+    ) {
+        ProductDeleteResponse productDeleteResponse = productService.delete(productId);
+        return new ResponseEntity<>(productDeleteResponse, HttpStatus.OK);
     }
 
     @PutMapping("/{productId}")
