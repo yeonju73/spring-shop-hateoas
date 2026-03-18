@@ -43,8 +43,11 @@ public class ProductApi {
     }
 
     @GetMapping("/{productId}")
-    public ResponseEntity<ProductResponse> getProduct(@PathVariable Long productId) {
-        ProductResponse productResponse = productService.getProduct(productId);
+    public ResponseEntity<ProductResponse> getProduct(
+            @PathVariable Long productId,
+            @AuthenticationPrincipal Long userId
+    ) {
+        ProductResponse productResponse = productService.getProduct(productId, userId);
         return new ResponseEntity<>(productResponse, HttpStatus.OK);
     }
 

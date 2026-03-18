@@ -57,7 +57,7 @@ public class ProductService {
                 .userId(savedProduct.getUser().getId())
                 .build();
 
-        productCreateResponse.add(linkTo(methodOn(ProductApi.class).getProduct(savedProduct.getId())).withSelfRel());
+        productCreateResponse.add(linkTo(methodOn(ProductApi.class).getProduct(savedProduct.getId(), null)).withSelfRel());
         productCreateResponse.add(Link.of("/swagger-ui/index.html").withRel("profile"));
 
         Link listLink = linkTo(methodOn(ProductApi.class).getProductList(null, 0, 10)).withRel("list-products");
@@ -72,7 +72,7 @@ public class ProductService {
         return productCreateResponse;
     }
 
-    public ProductResponse getProduct(Long productId) {
+    public ProductResponse getProduct(Long productId, Long userId) {
         Product product = productRepository.findById(productId)
                 .orElseThrow(EntityNotFoundException::new);
 
@@ -85,14 +85,17 @@ public class ProductService {
                 .userId(product.getUser().getId())
                 .build();
 
-        response.add(linkTo(methodOn(ProductApi.class).getProduct(product.getId())).withSelfRel());
+        response.add(linkTo(methodOn(ProductApi.class).getProduct(product.getId(), null)).withSelfRel());
         response.add(Link.of("/swagger-ui/index.html").withRel("profile"));
 
-        Link updateLink = linkTo(methodOn(ProductApi.class).update(null, product.getId(), product.getUser().getId())).withRel("update-product");
-        response.add(updateLink.withType("PUT"));
+        boolean isOwner = userId != null && userId.equals(product.getUser().getId());
+        if (isOwner) {
+            Link updateLink = linkTo(methodOn(ProductApi.class).update(null, product.getId(), userId)).withRel("update-product");
+            response.add(updateLink.withType("PUT"));
 
-        Link deleteLink = linkTo(methodOn(ProductApi.class).delete(product.getId(), product.getUser().getId())).withRel("delete-product");
-        response.add(deleteLink.withType("DELETE"));
+            Link deleteLink = linkTo(methodOn(ProductApi.class).delete(product.getId(), userId)).withRel("delete-product");
+            response.add(deleteLink.withType("DELETE"));
+        }
 
         return response;
     }
@@ -144,7 +147,7 @@ public class ProductService {
                 .userId(product.getUser().getId())
                 .build();
 
-        productDeleteResponse.add(linkTo(methodOn(ProductApi.class).getProduct(product.getId())).withSelfRel());
+        productDeleteResponse.add(linkTo(methodOn(ProductApi.class).getProduct(product.getId(), null)).withSelfRel());
         productDeleteResponse.add(Link.of("/swagger-ui/index.html").withRel("profile"));
 
         Link listLink = linkTo(methodOn(ProductApi.class).getProductList(null, 0, 10)).withRel("list-products");
@@ -169,7 +172,7 @@ public class ProductService {
                 .userId(product.getUser().getId())
                 .build();
 
-        Link selfLink = linkTo(methodOn(ProductApi.class).getProduct(product.getId())).withSelfRel();
+        Link selfLink = linkTo(methodOn(ProductApi.class).getProduct(product.getId(), null)).withSelfRel();
         productUpdateResponse.add(selfLink.withType("GET"));
 
         productUpdateResponse.add(Link.of("/swagger-ui/index.html").withRel("profile"));
